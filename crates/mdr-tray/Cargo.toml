@@ -1,0 +1,23 @@
+[package]
+name = "mdr-tray"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Lightweight Linux system tray and CLI for Tandem/MDR Bluetooth headphones"
+
+[[bin]]
+name = "open-mdr-tray"
+path = "src/main.rs"
+
+[dependencies]
+tandem-wire = { path = "../tandem-wire" }
+mdr-bt = { path = "../mdr-bt" }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "io-util", "macros", "net"] }
+ksni = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+eframe = "0.31"
+clap = { version = "4", features = ["derive"] }
+png = "0.18"

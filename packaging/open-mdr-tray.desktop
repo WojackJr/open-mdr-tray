@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Open MDR Tray
+Name[es]=Open MDR Tray
+Comment=Control Bluetooth MDR/Tandem headphones from the system tray
+Comment[es]=Controla audífonos Bluetooth MDR/Tandem desde la bandeja del sistema
+Exec=open-mdr-tray
+Icon=open-mdr-tray
+Terminal=false
+Categories=AudioVideo;Audio;Settings;HardwareSettings;
+StartupNotify=false

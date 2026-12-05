@@ -1,0 +1,18 @@
+[package]
+name = "mdr-bt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "BlueZ RFCOMM transport, session state machine, and multi-model device state"
+
+[dependencies]
+tandem-wire = { path = "../tandem-wire" }
+bluer = { version = "0.17", features = ["bluetoothd", "rfcomm"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "io-util", "macros", "net"] }
+tokio-stream = "0.1"
+uuid = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+dirs = "6"
+tracing = "0.1"
+thiserror = "2"

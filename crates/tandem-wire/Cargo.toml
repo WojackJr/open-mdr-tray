@@ -1,0 +1,9 @@
+[package]
+name = "tandem-wire"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Clean-room binary framing and command codec for Tandem/MDR Bluetooth audio accessories"
+
+[dependencies]
+thiserror = "2"

@@ -1,0 +1,28 @@
+pkgname=open-mdr-tray
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Lightweight Linux system tray and CLI for Tandem/MDR Bluetooth headphones"
+arch=('x86_64' 'aarch64')
+license=('MIT')
+depends=('bluez' 'dbus')
+makedepends=('cargo')
+
+build() {
+  cd "$startdir/.."
+  cargo build --release --locked
+}
+
+check() {
+  cd "$startdir/.."
+  cargo test --workspace --locked
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 "target/release/open-mdr-tray" "$pkgdir/usr/bin/open-mdr-tray"
+  install -Dm644 "packaging/open-mdr-tray.desktop" "$pkgdir/usr/share/applications/open-mdr-tray.desktop"
+  install -Dm644 "packaging/open-mdr-tray.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/open-mdr-tray.svg"
+  install -Dm644 "packaging/open-mdr-tray.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/open-mdr-tray.png"
+  install -Dm644 "packaging/open-mdr-tray.service" "$pkgdir/usr/lib/systemd/user/open-mdr-tray.service"
+  install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

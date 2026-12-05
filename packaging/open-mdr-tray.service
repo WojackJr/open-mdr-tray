@@ -1,0 +1,13 @@
+[Unit]
+Description=Open MDR Tray — Bluetooth Headset Control
+After=bluetooth.target graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/open-mdr-tray
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target
