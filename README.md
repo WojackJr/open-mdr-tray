@@ -1,5 +1,7 @@
 # Open MDR Tray
 
+**Language / Idioma:** **English** · [Español (Latinoamérica)](README.es-419.md)
+
 A lightweight, clean-room Linux **System Tray**, **CLI**, and **Equalizer/Settings** utility written in Rust for Bluetooth headphones compatible with the MDR / Tandem RFCOMM control protocol (tested live on **WH-CH520**, with dynamic capability negotiation for multi-model support).
 
 ## Features
