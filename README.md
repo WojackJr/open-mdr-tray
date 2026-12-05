@@ -4,6 +4,12 @@
 
 A lightweight, clean-room Linux **System Tray**, **CLI**, and **Equalizer/Settings** utility written in Rust for Bluetooth headphones compatible with the MDR / Tandem RFCOMM control protocol (tested live on **WH-CH520**, with dynamic capability negotiation for multi-model support).
 
+## Screenshots
+
+| English (`en`) | Español Latinoamérica (`es-419`) |
+| :---: | :---: |
+| ![Open MDR Tray - English](docs/screenshots/window-en.png) | ![Open MDR Tray - Español Latinoamérica](docs/screenshots/window-es-419.png) |
+
 ## Features
 - **Zero telemetry, zero cloud accounts, zero ads, zero intrusive notifications.**
 - **Dynamic Multi-Model Support:** Queries each connected headset's supported features at handshake and exposes only supported controls.

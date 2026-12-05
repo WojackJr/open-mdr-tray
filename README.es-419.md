@@ -4,6 +4,12 @@
 
 Una utilidad ligera e independiente (*clean-room*) para Linux escrita en Rust que ofrece **bandeja del sistema**, **CLI** y **ecualizador/ajustes** para audífonos Bluetooth compatibles con el protocolo de control MDR / Tandem por RFCOMM (probado en vivo en **WH-CH520**, con negociación dinámica de funciones para compatibilidad multimodelo).
 
+## Capturas de pantalla
+
+| Español Latinoamérica (`es-419`) | English (`en`) |
+| :---: | :---: |
+| ![Open MDR Tray - Español Latinoamérica](docs/screenshots/window-es-419.png) | ![Open MDR Tray - English](docs/screenshots/window-en.png) |
+
 ## Características
 - **Sin telemetría, sin cuentas en la nube, sin anuncios ni notificaciones molestas.**
 - **Soporte multimodelo dinámico:** consulta las capacidades soportadas de cada audífono al conectarse y muestra únicamente los controles disponibles para ese modelo.
