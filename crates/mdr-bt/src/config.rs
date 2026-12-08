@@ -18,6 +18,77 @@ pub enum ResolvedLang {
     Es419,
 }
 
+/// Window surface theme mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ThemeMode {
+    #[default]
+    Dark,
+    Light,
+}
+
+impl ThemeMode {
+    pub fn from_code(s: &str) -> Self {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "light" | "claro" => Self::Light,
+            _ => Self::Dark,
+        }
+    }
+
+    pub fn as_code(self) -> &'static str {
+        match self {
+            Self::Dark => "dark",
+            Self::Light => "light",
+        }
+    }
+}
+
+/// Window UI accent color palette.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AccentColor {
+    #[default]
+    Blue,
+    Green,
+    Red,
+    Violet,
+    Amber,
+    Mono,
+}
+
+impl AccentColor {
+    pub const ALL: [Self; 6] = [
+        Self::Blue,
+        Self::Green,
+        Self::Red,
+        Self::Violet,
+        Self::Amber,
+        Self::Mono,
+    ];
+
+    pub fn from_code(s: &str) -> Self {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "green" | "verde" => Self::Green,
+            "red" | "rojo" => Self::Red,
+            "violet" | "purple" | "violeta" => Self::Violet,
+            "amber" | "orange" | "ambar" | "ámbar" => Self::Amber,
+            "mono" | "gray" | "grey" | "monocromo" => Self::Mono,
+            _ => Self::Blue,
+        }
+    }
+
+    pub fn as_code(self) -> &'static str {
+        match self {
+            Self::Blue => "blue",
+            Self::Green => "green",
+            Self::Red => "red",
+            Self::Violet => "violet",
+            Self::Amber => "amber",
+            Self::Mono => "mono",
+        }
+    }
+}
+
 impl LanguagePref {
     pub fn from_code(s: &str) -> Self {
         match s.trim().to_ascii_lowercase().as_str() {
@@ -70,6 +141,12 @@ pub struct AppConfig {
     /// UI and tray language preference ("auto", "en", "es-419").
     #[serde(default)]
     pub language: LanguagePref,
+    /// GUI theme mode ("dark" or "light").
+    #[serde(default)]
+    pub theme_mode: ThemeMode,
+    /// GUI accent color ("blue", "green", "red", "violet", "amber", "mono").
+    #[serde(default)]
+    pub accent_color: AccentColor,
 }
 
 fn default_true() -> bool {
@@ -87,6 +164,8 @@ impl Default for AppConfig {
             auto_reconnect: true,
             reconnect_interval_secs: 5,
             language: LanguagePref::Auto,
+            theme_mode: ThemeMode::Dark,
+            accent_color: AccentColor::Blue,
         }
     }
 }

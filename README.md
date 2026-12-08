@@ -6,19 +6,21 @@ A lightweight, clean-room Linux **System Tray**, **CLI**, and **Equalizer/Settin
 
 ## Screenshots
 
-| English (`en`) | Español Latinoamérica (`es-419`) |
+| Dark + Blue (`en`) | Light + Green (`es-419`) |
 | :---: | :---: |
-| ![Open MDR Tray - English](docs/screenshots/window-en.png) | ![Open MDR Tray - Español Latinoamérica](docs/screenshots/window-es-419.png) |
+| ![Open MDR Tray - Dark Blue EN](docs/screenshots/window-en.png) | ![Open MDR Tray - Light Green ES-LA](docs/screenshots/window-es-419.png) |
 
 ## Features
 - **Zero telemetry, zero cloud accounts, zero ads, zero intrusive notifications.**
 - **Dynamic Multi-Model Support:** Queries each connected headset's supported features at handshake and exposes only supported controls.
 - **Native KDE/Freedesktop System Tray (`ksni`):**
   - Custom anti-aliased ARGB32 headphone + battery bar icon, plus a scalable SVG / 256×256 PNG application icon (`open-mdr-tray`).
+  - Single-instance tray toggle: 1st left-click opens the control window, 2nd click closes it cleanly without spawning duplicate windows.
   - Battery percentage, charging state, and active audio codec (`SBC`, `AAC`, `LDAC`, `aptX`, `LC3`).
   - Quick EQ preset switching, DSEE toggle, Bluetooth connection mode (`Sound Quality` vs `Stable Connection`), Multipoint toggle & paired device source switching, Noise Control toggle (on ANC models), Auto Power Off (when supported), Language selector (`Auto` / `English` / `Español (Latinoamérica)`), and Power Off.
 - **Polished On-Demand Equalizer & Settings Window (`egui` / `eframe`):**
-  - Left-click the tray icon or pick *Open Equalizer & Settings...* to open a dark-slate & cyan audio console with a custom vector headphone badge, pill-style segmented switches, Multipoint device cards, and vertical 6-band / custom EQ rack sliders (`Clear Bass` + `400 Hz`..`16 kHz`) without keeping GPU memory allocated while minimized to the tray.
+  - Supports **Dark / Light theme modes** plus **6 accent color palettes** (**Blue**, **Green**, **Red**, **Violet**, **Amber**, **Mono**) switched live from the window header and saved in `~/.config/open-mdr-tray/config.toml`.
+  - Features a custom vector headphone badge, pill-style segmented switches, Multipoint device cards, and vertical multi-band EQ rack sliders (`Clear Bass` + `400 Hz`..`16 kHz`) without keeping GPU memory allocated while minimized to the tray.
 - **Bilingual Support (English & Español Latinoamérica):**
   - Automatically follows your system locale (`es-*` → Latin American Spanish `es-419`, otherwise English `en`) or can be switched live from the window header or tray *Language / Idioma* submenu and saved in `~/.config/open-mdr-tray/config.toml`.
 - **CLI Mode:** Inspect devices, check status, or script EQ/DSEE/Multipoint changes from the terminal.

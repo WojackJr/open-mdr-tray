@@ -16,6 +16,7 @@ pub enum IpcRequest {
     SwitchSource { mac: String },
     ControlPeer { action: u8, mac: String },
     SetLanguage { code: String },
+    SetAppearance { theme_mode: String, accent_color: String },
     Refresh,
     Reconnect,
 }
@@ -32,6 +33,14 @@ pub fn socket_path() -> PathBuf {
         PathBuf::from(dir).join("open-mdr-tray.sock")
     } else {
         PathBuf::from("/tmp/open-mdr-tray.sock")
+    }
+}
+
+pub fn window_pid_path() -> PathBuf {
+    if let Ok(dir) = std::env::var("XDG_RUNTIME_DIR") {
+        PathBuf::from(dir).join("open-mdr-tray-window.pid")
+    } else {
+        PathBuf::from("/tmp/open-mdr-tray-window.pid")
     }
 }
 

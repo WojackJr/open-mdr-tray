@@ -1,4 +1,4 @@
-use mdr_bt::{LanguagePref, ResolvedLang};
+use mdr_bt::{AccentColor, LanguagePref, ResolvedLang, ThemeMode};
 use tandem_wire::{AutoPowerOffDelay, ConnectionPriority, EqPresetId};
 
 /// Localized strings for English (`En`) and Latin American Spanish (`Es419`).
@@ -67,17 +67,17 @@ impl L10n {
 
     pub fn open_eq_settings(&self) -> &'static str {
         if self.is_es() {
-            "Abrir ecualizador y ajustes..."
+            "Mostrar / ocultar ventana..."
         } else {
-            "Open Equalizer & Settings..."
+            "Toggle Control Window..."
         }
     }
 
     pub fn open_status_window(&self) -> &'static str {
         if self.is_es() {
-            "Abrir ventana de estado..."
+            "Mostrar / ocultar ventana..."
         } else {
-            "Open Status Window..."
+            "Toggle Control Window..."
         }
     }
 
@@ -325,6 +325,32 @@ impl L10n {
         "Español (Latinoamérica)"
     }
 
+    pub fn theme_mode_label(&self, mode: ThemeMode) -> &'static str {
+        match (self.is_es(), mode) {
+            (true, ThemeMode::Dark) => "Oscuro",
+            (true, ThemeMode::Light) => "Claro",
+            (false, ThemeMode::Dark) => "Dark",
+            (false, ThemeMode::Light) => "Light",
+        }
+    }
+
+    pub fn accent_label(&self, accent: AccentColor) -> &'static str {
+        match (self.is_es(), accent) {
+            (true, AccentColor::Blue) => "Azul",
+            (true, AccentColor::Green) => "Verde",
+            (true, AccentColor::Red) => "Rojo",
+            (true, AccentColor::Violet) => "Violeta",
+            (true, AccentColor::Amber) => "Ámbar",
+            (true, AccentColor::Mono) => "Monocromo",
+            (false, AccentColor::Blue) => "Blue",
+            (false, AccentColor::Green) => "Green",
+            (false, AccentColor::Red) => "Red",
+            (false, AccentColor::Violet) => "Violet",
+            (false, AccentColor::Amber) => "Amber",
+            (false, AccentColor::Mono) => "Mono",
+        }
+    }
+
     pub fn quit(&self) -> &'static str {
         if self.is_es() { "Salir" } else { "Quit" }
     }
@@ -415,6 +441,8 @@ mod tests {
         let es = L10n::from_pref(LanguagePref::Es419);
         assert_eq!(es.equalizer(), "Ecualizador");
         assert_eq!(es.play_here(), "Reproducir acá");
+        assert_eq!(es.theme_mode_label(ThemeMode::Light), "Claro");
+        assert_eq!(es.accent_label(AccentColor::Green), "Verde");
         assert_eq!(es.preset_name(EqPresetId::Off, "Off"), "Desactivado");
     }
 }

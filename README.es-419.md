@@ -6,19 +6,21 @@ Una utilidad ligera e independiente (*clean-room*) para Linux escrita en Rust qu
 
 ## Capturas de pantalla
 
-| Español Latinoamérica (`es-419`) | English (`en`) |
+| Oscuro + Azul (`en`) | Claro + Verde (`es-419`) |
 | :---: | :---: |
-| ![Open MDR Tray - Español Latinoamérica](docs/screenshots/window-es-419.png) | ![Open MDR Tray - English](docs/screenshots/window-en.png) |
+| ![Open MDR Tray - Oscuro Azul EN](docs/screenshots/window-en.png) | ![Open MDR Tray - Claro Verde ES-LA](docs/screenshots/window-es-419.png) |
 
 ## Características
 - **Sin telemetría, sin cuentas en la nube, sin anuncios ni notificaciones molestas.**
 - **Soporte multimodelo dinámico:** consulta las capacidades soportadas de cada audífono al conectarse y muestra únicamente los controles disponibles para ese modelo.
 - **Bandeja del sistema nativa para KDE / Freedesktop (`ksni`):**
   - Ícono vectorial propio con barra de batería en la bandeja, además de ícono de aplicación escalable SVG y PNG 256×256 (`open-mdr-tray`).
+  - Apertura/cierre en instancia única desde la bandeja: 1.er clic izquierdo abre la ventana y 2.do clic la cierra sin abrir ventanas duplicadas.
   - Porcentaje de batería, estado de carga y códec de audio activo (`SBC`, `AAC`, `LDAC`, `aptX`, `LC3`).
   - Cambio rápido de preajustes de ecualizador, DSEE, modo de conexión Bluetooth (*Calidad de sonido* vs *Conexión estable*), interruptor Multipoint y cambio de dispositivo de origen, Control de ruido (en modelos con ANC), Apagado automático (cuando aplica), selector de idioma (`Automático` / `English` / `Español (Latinoamérica)`) y apagado de los audífonos.
 - **Ventana de ecualizador y ajustes bajo demanda (`egui` / `eframe`):**
-  - Hacé clic izquierdo en el ícono de la bandeja o elegí *Abrir ecualizador y ajustes...* para abrir una consola oscura en tonos slate y cyan con tarjetas de dispositivos Multipoint, interruptores tipo *pill* y un rack vertical de 6 bandas (`Clear Bass` + `400 Hz`..`16 kHz`) con botón **Plano (0 dB)**, sin consumir memoria GPU mientras permanece minimizada en la bandeja.
+  - Incluye **Modo Oscuro / Claro** y **6 variaciones de color de acento** (**Azul**, **Verde**, **Rojo**, **Violeta**, **Ámbar**, **Monocromo**) seleccionables en vivo desde el encabezado y guardadas en `~/.config/open-mdr-tray/config.toml`.
+  - Consola de audio con tarjetas de dispositivos Multipoint, interruptores tipo *pill* y un rack vertical de ecualizador multibanda (`Clear Bass` + `400 Hz`..`16 kHz`) con botón **Plano (0 dB)**, sin consumir memoria GPU mientras permanece minimizada en la bandeja.
 - **Soporte bilingüe (Español Latinoamérica e Inglés):**
   - Detecta automáticamente el idioma del sistema (`es-*` → `es-419`, en otro caso inglés `en`) o se cambia en tiempo real desde la ventana o el submenú *Idioma / Language* de la bandeja y se guarda en `~/.config/open-mdr-tray/config.toml`.
 - **Modo CLI:** inspecciona dispositivos, consulta el estado o automatiza cambios de ecualizador, DSEE y Multipoint desde la terminal.

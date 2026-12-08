@@ -1,10 +1,14 @@
 use crate::i18n::L10n;
 use crate::icon::render_tray_icon;
-use crate::ipc::{IpcRequest, IpcResponse, start_ipc_server};
+use crate::ipc::{IpcRequest, IpcResponse, start_ipc_server, window_pid_path};
 use ksni::TrayMethods;
 use ksni::menu::{CheckmarkItem, MenuItem, RadioGroup, RadioItem, StandardItem, SubMenu};
-use mdr_bt::{AppConfig, DeviceState, LanguagePref, MdrSession, discover_compatible_devices};
-use std::sync::Arc;
+use mdr_bt::{
+    AccentColor, AppConfig, DeviceState, LanguagePref, MdrSession, ThemeMode,
+    discover_compatible_devices,
+};
+use std::process::Child;
+use std::sync::{Arc, Mutex as StdMutex};
 use std::time::Duration;
 use tandem_wire::{
     AutoPowerOffDelay, BatterySnapshot, ConnectionPriority, EqPresetId, FeatureId, PeripheralAction,
@@ -24,6 +28,7 @@ enum DaemonCmd {
     SwitchSource(String),
     ControlPeer { action: PeripheralAction, mac: String },
     SetLanguage(LanguagePref),
+    SetAppearance(ThemeMode, AccentColor),
     PowerOff,
     Refresh,
     Reconnect,
@@ -33,12 +38,56 @@ enum DaemonCmd {
 struct MdrTray {
     state: Option<DeviceState>,
     language: LanguagePref,
+    window_child: Arc<StdMutex<Option<Child>>>,
     cmd_tx: mpsc::UnboundedSender<DaemonCmd>,
 }
 
-fn spawn_window_process() {
-    if let Ok(exe) = std::env::current_exe() {
-        let _ = std::process::Command::new(exe).arg("--window").spawn();
+fn is_pid_open_mdr_window(pid: u32) -> bool {
+    let cmdline_path = format!("/proc/{pid}/cmdline");
+    if let Ok(bytes) = std::fs::read(cmdline_path) {
+        let text = String::from_utf8_lossy(&bytes);
+        return text.contains("open-mdr-tray") && text.contains("--window");
+    }
+    false
+}
+
+fn toggle_window_process(slot: &Arc<StdMutex<Option<Child>>>) {
+    let mut guard = match slot.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+
+    if let Some(child) = guard.as_mut() {
+        match child.try_wait() {
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = std::fs::remove_file(window_pid_path());
+                *guard = None;
+                return;
+            }
+            _ => {
+                *guard = None;
+            }
+        }
+    }
+
+    let pid_file = window_pid_path();
+    if let Ok(raw) = std::fs::read_to_string(&pid_file)
+        && let Ok(pid) = raw.trim().parse::<u32>()
+        && is_pid_open_mdr_window(pid)
+    {
+        let _ = std::process::Command::new("kill")
+            .args(["-TERM", &pid.to_string()])
+            .status();
+        let _ = std::fs::remove_file(&pid_file);
+        return;
+    }
+
+    if let Ok(exe) = std::env::current_exe()
+        && let Ok(child) = std::process::Command::new(exe).arg("--window").spawn()
+    {
+        *guard = Some(child);
     }
 }
 
@@ -107,7 +156,7 @@ impl ksni::Tray for MdrTray {
     }
 
     fn activate(&mut self, _x: i32, _y: i32) {
-        spawn_window_process();
+        toggle_window_process(&self.window_child);
     }
 
     fn menu_about_to_show(&mut self) {
@@ -137,7 +186,9 @@ impl ksni::Tray for MdrTray {
                 items.push(
                     StandardItem {
                         label: l.open_eq_settings().to_string(),
-                        activate: Box::new(|_| spawn_window_process()),
+                        activate: Box::new(|tray: &mut Self| {
+                            toggle_window_process(&tray.window_child);
+                        }),
                         ..Default::default()
                     }
                     .into(),
@@ -448,7 +499,9 @@ impl ksni::Tray for MdrTray {
                 items.push(
                     StandardItem {
                         label: l.open_status_window().to_string(),
-                        activate: Box::new(|_| spawn_window_process()),
+                        activate: Box::new(|tray: &mut Self| {
+                            toggle_window_process(&tray.window_child);
+                        }),
                         ..Default::default()
                     }
                     .into(),
@@ -536,9 +589,11 @@ pub async fn run_tray_daemon(mac_override: Option<String>) -> Result<(), Box<dyn
     };
 
     let (cmd_tx, mut cmd_rx) = mpsc::unbounded_channel::<DaemonCmd>();
+    let window_child: Arc<StdMutex<Option<Child>>> = Arc::new(StdMutex::new(None));
     let tray = MdrTray {
         state: None,
         language: initial_lang,
+        window_child: Arc::clone(&window_child),
         cmd_tx: cmd_tx.clone(),
     };
 
@@ -559,7 +614,14 @@ pub async fn run_tray_daemon(mac_override: Option<String>) -> Result<(), Box<dyn
         async move {
             match req {
                 IpcRequest::GetState => {
-                    let lang_code = cfg_ref.lock().await.language.as_code().to_string();
+                    let (lang_code, theme_code, accent_code) = {
+                        let g = cfg_ref.lock().await;
+                        (
+                            g.language.as_code().to_string(),
+                            g.theme_mode.as_code().to_string(),
+                            g.accent_color.as_code().to_string(),
+                        )
+                    };
                     let guard = st.read().await;
                     let mut view = match &*guard {
                         Some(s) => s.to_view(),
@@ -570,6 +632,8 @@ pub async fn run_tray_daemon(mac_override: Option<String>) -> Result<(), Box<dyn
                         }
                     };
                     view.language = lang_code;
+                    view.theme_mode = theme_code;
+                    view.accent_color = accent_code;
                     IpcResponse::State(view)
                 }
                 IpcRequest::SetEq { preset_id, bands } => {
@@ -685,6 +749,21 @@ pub async fn run_tray_daemon(mac_override: Option<String>) -> Result<(), Box<dyn
                     let _ = tx.send(DaemonCmd::SetLanguage(pref));
                     IpcResponse::Ok
                 }
+                IpcRequest::SetAppearance {
+                    theme_mode,
+                    accent_color,
+                } => {
+                    let mode = ThemeMode::from_code(&theme_mode);
+                    let accent = AccentColor::from_code(&accent_color);
+                    {
+                        let mut g = cfg_ref.lock().await;
+                        g.theme_mode = mode;
+                        g.accent_color = accent;
+                        let _ = g.save();
+                    }
+                    let _ = tx.send(DaemonCmd::SetAppearance(mode, accent));
+                    IpcResponse::Ok
+                }
                 IpcRequest::Refresh => {
                     let _ = tx.send(DaemonCmd::Refresh);
                     IpcResponse::Ok
@@ -755,6 +834,12 @@ pub async fn run_tray_daemon(mac_override: Option<String>) -> Result<(), Box<dyn
                             let _ = g.save();
                         }
                         tray_handle.update(move |t| t.language = pref).await;
+                    }
+                    DaemonCmd::SetAppearance(mode, accent) => {
+                        let mut g = cfg.lock().await;
+                        g.theme_mode = mode;
+                        g.accent_color = accent;
+                        let _ = g.save();
                     }
                     DaemonCmd::Reconnect => {
                         *active_session.lock().await = None;

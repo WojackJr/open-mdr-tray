@@ -318,6 +318,8 @@ impl DeviceState {
             ncasm_supported: self.ncasm_inquired_type().is_some(),
             ncasm_mode: self.ncasm.as_ref().map(|n| format!("{:?}", n.mode)),
             language: "auto".to_string(),
+            theme_mode: "dark".to_string(),
+            accent_color: "blue".to_string(),
         }
     }
 }
@@ -345,6 +347,8 @@ pub struct DeviceView {
     pub ncasm_supported: bool,
     pub ncasm_mode: Option<String>,
     pub language: String,
+    pub theme_mode: String,
+    pub accent_color: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -430,6 +434,13 @@ mod tests {
         assert!(view.dsee_supported);
         assert!(!view.auto_power_off_supported);
         assert!(!view.ncasm_supported);
+        assert_eq!(view.theme_mode, "dark");
+        assert_eq!(view.accent_color, "blue");
+        assert_eq!(crate::ThemeMode::from_code("light"), crate::ThemeMode::Light);
+        assert_eq!(
+            crate::AccentColor::from_code("green"),
+            crate::AccentColor::Green
+        );
         assert_eq!(view.eq.unwrap().bands.len(), 6);
         assert!(view.peers[0].is_playback_focus);
     }
